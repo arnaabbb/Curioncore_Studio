@@ -1,4 +1,4 @@
-# CurionCore Studio — \$0 Research-Backed Instagram Carousel & Reel Engine
+# CurionCore Studio —  Research-Backed Instagram Carousel & Reel Engine
 
 **CurionCore** (`@curioncore`) is a **\$0-budget AI Research & Visual Design Studio** that turns peer-reviewed research papers, academic journals, documented brand case studies, and real-world experiences into publication-grade **6-slide Instagram Carousels (`1080×1350`)** and optional **Narrated Reels (`1080×1920`)**.
 
