@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1350px;
+      background: {{ theme.bg_primary }};
+      color: {{ theme.text_primary }};
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .canvas {
+      width: 1080px;
+      height: 1350px;
+      padding: 68px 78px 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 19, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 19, 0.035) 1px, transparent 1px);
+      background-size: 54px 54px;
+    }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 22px;
+      border-bottom: 2px solid {{ theme.rule }};
+    }
+    .brand-left { display: flex; align-items: center; gap: 16px; }
+    .brand-text { display: flex; flex-direction: column; gap: 4px; }
+    .brand-name { font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 700; }
+    .brand-handle { font-size: 19px; color: {{ theme.text_muted }}; font-weight: 500; }
+    .slide-counter {
+      font-size: 22px; font-weight: 700; letter-spacing: 2px;
+      color: {{ theme.accent }}; border: 1.5px solid {{ theme.border }};
+      background: {{ theme.bg_card }}; padding: 10px 20px; border-radius: 999px;
+    }
+    .content-area { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 24px 0; }
+    .kicker-row { display: flex; align-items: center; gap: 14px; }
+    .kicker-dot { width: 12px; height: 12px; border-radius: 50%; background: {{ theme.accent }}; }
+    .kicker { font-size: 21px; font-weight: 800; letter-spacing: 2.6px; text-transform: uppercase; color: {{ theme.accent }}; }
+    .headline {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700; line-height: 1.12; letter-spacing: -0.6px;
+      font-size: {% if slide.role == 'hook' %}60px{% else %}50px{% endif %};
+    }
+    .paper-subtitle {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 31px; font-weight: 600; line-height: 1.28;
+      color: {{ theme.text_muted }}; border-left: 4px solid {{ theme.accent }};
+      padding-left: 18px; max-width: 900px;
+    }
+    .hook-rule { width: 110px; height: 6px; background: {{ theme.accent }}; border-radius: 3px; }
+    .stat-pill {
+      display: inline-block; align-self: flex-start;
+      background: {{ theme.accent }}; color: #FFFFFF;
+      font-size: 24px; font-weight: 800; letter-spacing: 1px;
+      padding: 12px 24px; border-radius: 10px;
+    }
+    .body-copy { font-size: 30px; line-height: 1.44; max-width: 920px; }
+    .body-callout { background: {{ theme.bg_card }}; border-left: 6px solid {{ theme.accent }}; border-radius: 0 14px 14px 0; padding: 24px 28px; }
+    .body-framed { background: {{ theme.bg_card }}; border: 1.5px solid {{ theme.border }}; border-radius: 16px; padding: 24px 28px; }
+    .chart-box { background: {{ theme.bg_card }}; border: 1.5px solid {{ theme.border }}; border-radius: 16px; padding: 26px 28px; }
+    .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+    .bullet-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      background: {{ theme.bg_card }}; border: 1px solid {{ theme.border }};
+      border-radius: 12px; padding: 16px 22px; font-size: 25px; line-height: 1.38;
+    }
+    .bullet-marker { color: {{ theme.accent }}; font-weight: 900; font-size: 24px; line-height: 1.25; }
+    .footer { border-top: 1.5px solid {{ theme.border }}; padding-top: 22px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .source-citation { font-size: 20px; color: {{ theme.text_muted }}; font-style: italic; max-width: 730px; }
+    .swipe-hint { font-size: 19px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: {{ theme.accent }}; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <header class="masthead">
+      <div class="brand-left">
+        <svg width="56" height="56" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="46" fill="{{ theme.bg_card }}" stroke="#1B3B2E" stroke-width="3.5"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#C2842C" stroke-width="1.5"/>
+          <text x="50" y="61" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="700" letter-spacing="-2" fill="#1B3B2E">CC</text>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">{{ brand_name }}</span>
+          <span class="brand-handle">{{ brand_handle }}</span>
+        </div>
+      </div>
+      <div class="slide-counter">{{ "%02d" % slide.slide_number }} / {{ "%02d" % total_slides }}</div>
+    </header>
+
+    <main class="content-area">
+      {% if slide.kicker %}
+      <div class="kicker-row"><span class="kicker-dot"></span><span class="kicker">{{ slide.kicker }}</span></div>
+      {% endif %}
+      <h1 class="headline">{{ slide.headline }}</h1>
+      {% if slide.paper_title %}<div class="paper-subtitle">{{ slide.paper_title }}</div>{% endif %}
+      {% if slide.role == 'hook' %}<div class="hook-rule"></div>{% endif %}
+      {% if slide.highlight_stat %}<div class="stat-pill">{{ slide.highlight_stat }}</div>{% endif %}
+      {% if chart_svg %}<div class="chart-box">{{ chart_svg | safe }}</div>{% endif %}
+      <p class="body-copy {% if slide.role in ('problem', 'core_idea') %}body-callout{% elif slide.role in ('methodology', 'why_it_matters') %}body-framed{% endif %}">{{ slide.body }}</p>
+      {% if slide.bullet_points %}
+      <ul class="bullet-list">
+        {% for point in slide.bullet_points %}
+        <li class="bullet-item"><span class="bullet-marker">&rsaquo;</span><span>{{ point }}</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </main>
+
+    <footer class="footer">
+      <span class="source-citation">Source: {{ slide.source_note or fallback_citation }}</span>
+      <span class="swipe-hint">{% if slide.slide_number < total_slides %}Swipe &rarr;{% else %}Save &amp; Share{% endif %}</span>
+    </footer>
+  </div>
+</body>
+</html>

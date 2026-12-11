@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "curioncore-mobile-pwa"
+version = "0.1.0"
+description = "Mobile-First Android PWA for CurionCore Research Carousels"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "pydantic>=2.8.0",
+    "pydantic-settings>=2.5.0",
+    "httpx>=0.27.0",
+    "jinja2>=3.1.4",
+    "playwright>=1.48.0",
+    "feedparser>=6.0.11",
+    "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "respx>=0.21.1",
+    "pillow>=10.4.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+
+[tool.setuptools.package-data]
+app = [
+    "templates/*.html",
+    "templates/*.j2",
+    "static/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CurionCore — AI Design Studio</title>
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --card: #FFFDF8;
+      --surface: #EFECE2;
+      --ink: #141413;
+      --muted: #57534E;
+      --accent: #9A3412;
+      --border: #D6CFC2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 2px solid var(--ink);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: 22px;
+    }
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 330px 1fr 410px;
+      gap: 18px;
+      padding: 18px;
+      min-height: calc(100vh - 64px);
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    h2 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: 17px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    textarea { resize: vertical; }
+    button {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    .row { display: flex; gap: 8px; }
+    .source-list {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .source-item {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 9px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .source-item.active {
+      border: 2px solid var(--accent);
+      background: #FFF7ED;
+    }
+    .source-item strong { display: block; margin-bottom: 3px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .preview-frame-wrap {
+      width: 378px;
+      height: 472.5px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      align-self: center;
+    }
+    iframe#slidePreview {
+      width: 1080px;
+      height: 1350px;
+      border: none;
+      transform: scale(0.35);
+      transform-origin: top left;
+      pointer-events: none;
+    }
+    .status-box {
+      font-size: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .status-box a { color: var(--accent); font-weight: 700; }
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <svg width="36" height="36" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="#FBF3E4" stroke="#1B3B2E" stroke-width="4"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="#C2842C" stroke-width="2"/>
+        <text x="50" y="61" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="700" letter-spacing="-2" fill="#1B3B2E">CC</text>
+      </svg>
+      <h1>CurionCore &mdash; AI Design Studio</h1>
+    </div>
+    <span class="badge" id="providerBadge">$0 Local Studio</span>
+  </header>
+  <div id="mockWarning" style="display:none;background:#FEF3C7;color:#78350F;border-bottom:1px solid #F59E0B;padding:10px 24px;font-size:13px;">
+    <strong>Offline Mock Mode is active</strong> (<code>LLM_PROVIDER=mock</code> in <code>.env</code>). Posts use simplified placeholders until you set <code>LLM_PROVIDER=gemini</code> and your <code>GEMINI_API_KEY</code> in <code>.env</code> and restart the studio.
+  </div>
+
+  <main class="layout">
+    <!-- Left Column: Source & AI Draft -->
+    <section class="panel">
+      <h2>1. Find a Study or Story</h2>
+
+      <div class="row">
+        <input id="searchQuery" value="" placeholder="Type any paper name or topic..." onkeydown="if(event.key==='Enter') findFromInternet()" />
+        <button onclick="findFromInternet()">Find</button>
+      </div>
+
+      <div class="row" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;justify-content:space-between;align-items:center;">
+        <a id="scholarLink" href="https://scholar.google.com/scholar?q=cognitive+psychology" target="_blank" rel="noopener" style="font-size:12px;font-weight:700;color:var(--accent);text-decoration:none;">Google Scholar: Search This &#8599;</a>
+        <button type="button" class="secondary" onclick="togglePastePanel()" style="padding:4px 9px;font-size:11px;">+ Paste Paper</button>
+      </div>
+
+      <div class="row">
+        <select id="domainPreset" onchange="applyDomainPreset()">
+          <option value="all">All Topics</option>
+          <option value="psychology_cognition">Psychology &amp; Biases</option>
+          <option value="neuroscience_habits">Neuroscience &amp; Habits</option>
+          <option value="behavior_patterns">Behavior Patterns</option>
+          <option value="money_math">Money Math &amp; Finance</option>
+          <option value="brand_strategy">Brand &amp; Pricing</option>
+        </select>
+        <select id="sourceProvider" onchange="resetAndDiscover()">
+          <option value="curated">Curated Classics</option>
+          <option value="scholar_all">All Internet Papers</option>
+          <option value="openalex_latest">Latest Papers (2024-2026)</option>
+          <option value="openalex">OpenAlex (All Years)</option>
+          <option value="semantic_scholar">Semantic Scholar</option>
+          <option value="arxiv">arXiv (Neuro / Econ)</option>
+          <option value="rss">Business RSS</option>
+          <option value="experiences">My Experiences</option>
+        </select>
+      </div>
+
+      <div class="source-list" id="sourceList"></div>
+
+      <div id="pagerRow" class="row" style="justify-content:space-between;align-items:center;">
+        <button class="secondary" onclick="changePage(-1)" style="padding:5px 10px;font-size:12px;">&larr; Prev</button>
+        <span id="pageLabel" style="font-size:12px;color:var(--muted);font-weight:700;">Page 1</span>
+        <button class="secondary" onclick="changePage(1)" style="padding:5px 10px;font-size:12px;">More &rarr;</button>
+      </div>
+
+      <div class="status-box" id="sourceStatus" style="display:flex;flex-direction:column;gap:6px;">
+        <span id="sourceStatusText">Select a study above to begin.</span>
+        <div id="selectedLinkRow" style="display:none;gap:10px;align-items:center;flex-wrap:wrap;">
+          <a id="selectedPaperLink" href="#" target="_blank" rel="noopener">Open Original Paper &#8599;</a>
+          <button type="button" class="secondary" onclick="copyPaperUrl()" style="padding:4px 9px;font-size:11px;">Copy Paper Link</button>
+        </div>
+      </div>
+
+      <details id="moreOptionsBox">
+        <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);">More options (Sort, Angle, Paste Paper / Story)</summary>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+          <select id="sortSelect" onchange="resetAndDiscover()">
+            <option value="relevance_score:desc">Sort: Most Relevant</option>
+            <option value="cited_by_count:desc">Sort: Most Cited</option>
+            <option value="publication_year:desc">Sort: Newest</option>
+          </select>
+          <select id="angleSelect">
+            <option value="auto">Angle: Auto (Best Fit)</option>
+            <option value="experiment_breakdown">Angle: Lab Experiment</option>
+            <option value="contrarian_myth_buster">Angle: Myth Buster</option>
+            <option value="unit_economics_teardown">Angle: Unit Economics</option>
+            <option value="behavioral_playbook">Angle: Playbook</option>
+          </select>
+          <hr style="border:none;border-top:1px solid var(--border);margin:2px 0;" />
+          <input id="expTitle" placeholder="Paste Google Scholar paper title or experience" />
+          <div class="row">
+            <input id="expAuthors" placeholder="Authors (optional)" />
+            <input id="expYear" type="number" placeholder="Year" style="max-width:85px;" />
+          </div>
+          <div class="row">
+            <input id="expContext" value="Peer-Reviewed Study / Field Note" placeholder="Journal or context" />
+            <input id="expUrl" placeholder="DOI or URL" />
+          </div>
+          <textarea id="expBody" rows="3" placeholder="Paste abstract, findings, or your real experience..."></textarea>
+          <button class="secondary" onclick="useCustomExperience()">Use Pasted Paper / Experience</button>
+        </div>
+      </details>
+
+      <div class="row">
+        <div style="flex:1">
+          <label>Theme</label>
+          <select id="themeSelect">
+            <option value="journal_cream">WSJ / Journal Cream</option>
+            <option value="dark_noir">Dark Financial Noir</option>
+            <option value="swiss_contrast">Modern Swiss</option>
+          </select>
+        </div>
+        <div style="flex:1">
+          <label>CTA Funnel</label>
+          <select id="goalSelect">
+            <option value="dm_lead_magnet">Comment-to-DM</option>
+            <option value="digital_product">Digital Product</option>
+            <option value="affiliate_offer">Affiliate Guide</option>
+            <option value="sponsor_spotlight">Sponsor Slot</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="generateBtn" onclick="generateDraft()">Generate AI Carousel &amp; Reel Draft</button>
+    </section>
+
+    <!-- Middle Column: Live Slide Editor -->
+    <section class="panel">
+      <h2>2. Edit Slides &amp; Copy</h2>
+      <div class="tabs" id="slideTabs"></div>
+      <div>
+        <label>Kicker</label>
+        <input id="edKicker" oninput="updateCurrentSlide()" />
+      </div>
+      <div>
+        <label>Headline (Hook / Slide Heading)</label>
+        <input id="edHeadline" oninput="updateCurrentSlide()" />
+      </div>
+      <div>
+        <label>Paper Title (Shown Smaller Below Hook on Slide 1)</label>
+        <input id="edPaperTitle" oninput="updateCurrentSlide()" placeholder="Optional exact paper title" />
+      </div>
+      <div>
+        <label>Highlight Stat (Optional)</label>
+        <input id="edStat" oninput="updateCurrentSlide()" placeholder="e.g. -47% SPEND" />
+      </div>
+      <div>
+        <label>Body Copy</label>
+        <textarea id="edBody" rows="3" oninput="updateCurrentSlide()"></textarea>
+      </div>
+      <div>
+        <label>Key Bullet Points (One per line)</label>
+        <textarea id="edBullets" rows="3" oninput="updateCurrentSlide()" placeholder="Key detail 1&#10;Key detail 2"></textarea>
+      </div>
+      <div>
+        <label>Source Citation Footer</label>
+        <input id="edSourceNote" oninput="updateCurrentSlide()" />
+      </div>
+      <div>
+        <label>Instagram Caption</label>
+        <textarea id="edCaption" rows="4" oninput="updateCaption()"></textarea>
+      </div>
+      <div class="row">
+        <button class="secondary" onclick="saveProject()">Save Edits &amp; Validate</button>
+        <span id="reviewStatus" class="status-box" style="flex:1;">No draft loaded yet.</span>
+      </div>
+    </section>
+
+    <!-- Right Column: Live 1080x1350 Preview & Export -->
+    <section class="panel">
+      <h2>3. Live Card Preview &amp; Export</h2>
+      <div class="preview-frame-wrap">
+        <iframe id="slidePreview" title="Slide Preview"></iframe>
+      </div>
+      <div class="row">
+        <button style="flex:1" onclick="exportAssets(false)">Export Carousel PNGs</button>
+        <button class="secondary" style="flex:1" onclick="exportAssets(true)">Export + Reel MP4</button>
+      </div>
+      <div class="status-box" id="exportBox">Exported slides and preview gallery links will appear here.</div>
+      <div class="status-box" id="postPaperCard" style="display:none;flex-direction:column;gap:6px;">
+        <strong>Linked Research Paper</strong>
+        <span id="postPaperCitation"></span>
+        <div class="row">
+          <a id="postPaperLink" href="#" target="_blank" rel="noopener">Open Paper &#8599;</a>
+          <button type="button" class="secondary" onclick="copyPostPaperUrl()" style="padding:4px 9px;font-size:11px;">Copy Link</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let sources = [];
+    let selectedSource = null;
+    let customExperience = null;
+    let project = null;
+    let activeSlideIdx = 0;
+    let currentPage = 1;
+    let previewTimer = null;
+
+    const PRESET_QUERIES = {
+      psychology_cognition: "cognitive bias decision making psychology heuristic",
+      neuroscience_habits: "neuroscience dopamine habit formation prefrontal cortex",
+      behavior_patterns: "human behavior patterns self control procrastination",
+      money_math: "behavioral economics household finance spending saving",
+      brand_strategy: "consumer psychology pricing strategy brand loyalty"
+    };
+
+    function updateScholarLink() {
+      const q = document.getElementById("searchQuery").value.trim() || "cognitive psychology";
+      const link = document.getElementById("scholarLink");
+      link.href = `https://scholar.google.com/scholar?q=${encodeURIComponent(q)}`;
+      link.textContent = q.length > 26 ? `Google Scholar: "${q.slice(0, 24)}..." ↗` : `Google Scholar: "${q}" ↗`;
+    }
+
+    function togglePastePanel() {
+      const d = document.getElementById("moreOptionsBox");
+      d.open = !d.open;
+      if (d.open) document.getElementById("expTitle").focus();
+    }
+
+    function findFromInternet() {
+      const prov = document.getElementById("sourceProvider");
+      if (prov.value === "curated" || prov.value === "experiences") {
+        prov.value = "scholar_all";
+      }
+      resetAndDiscover();
+    }
+
+    function applyDomainPreset() {
+      const domain = document.getElementById("domainPreset").value;
+      if (PRESET_QUERIES[domain]) {
+        document.getElementById("searchQuery").value = PRESET_QUERIES[domain];
+        if (document.getElementById("sourceProvider").value === "curated") {
+          document.getElementById("sourceProvider").value = "openalex_latest";
+        }
+      }
+      resetAndDiscover();
+    }
+
+    function resetAndDiscover() {
+      currentPage = 1;
+      discoverSources();
+    }
+
+    function changePage(delta) {
+      if (["curated", "rss", "experiences"].includes(document.getElementById("sourceProvider").value)) return;
+      currentPage = Math.max(1, currentPage + delta);
+      discoverSources();
+    }
+
+    async function init() {
+      const cfg = await (await fetch("/api/config")).json();
+      document.getElementById("providerBadge").textContent = `${cfg.llm_provider.toUpperCase()} · ${cfg.brand_handle}`;
+      document.getElementById("themeSelect").value = cfg.theme;
+      if (cfg.llm_provider === "mock") {
+        document.getElementById("mockWarning").style.display = "block";
+      }
+      document.getElementById("searchQuery").addEventListener("input", updateScholarLink);
+      updateScholarLink();
+      await discoverSources();
+    }
+
+    function updateSelectedPaperUI(src) {
+      const textEl = document.getElementById("sourceStatusText");
+      const linkRow = document.getElementById("selectedLinkRow");
+      const linkEl = document.getElementById("selectedPaperLink");
+      if (!src) {
+        textEl.textContent = "Select a study above to begin.";
+        linkRow.style.display = "none";
+        return;
+      }
+      textEl.textContent = `Selected: ${src.citation_label || src.title}`;
+      const url = src.url_or_doi || src.reference_url || "";
+      if (url) {
+        linkEl.href = url;
+        linkRow.style.display = "flex";
+      } else {
+        linkRow.style.display = "none";
+      }
+    }
+
+    async function copyPaperUrl() {
+      const url = (selectedSource && selectedSource.url_or_doi) || (customExperience && customExperience.reference_url) || "";
+      if (!url) return;
+      await navigator.clipboard.writeText(url);
+      document.getElementById("sourceStatusText").textContent = "Copied paper link to clipboard!";
+    }
+
+    async function copyPostPaperUrl() {
+      const url = project?.source?.url_or_doi || "";
+      if (!url) return;
+      await navigator.clipboard.writeText(url);
+      alert("Paper link copied!");
+    }
+
+    async function discoverSources() {
+      updateScholarLink();
+      const provider = document.getElementById("sourceProvider").value;
+      const domain = document.getElementById("domainPreset").value;
+      const sortBy = document.getElementById("sortSelect").value;
+      const query = encodeURIComponent(document.getElementById("searchQuery").value);
+      const isStatic = ["curated", "rss", "experiences"].includes(provider);
+      document.getElementById("pagerRow").style.display = isStatic ? "none" : "flex";
+      document.getElementById("pageLabel").textContent = `Page ${currentPage}`;
+      document.getElementById("sourceStatusText").textContent = isStatic ? "Loading..." : "Searching internet papers...";
+      const data = await (
+        await fetch(
+          `/api/sources/discover?provider=${provider}&domain=${domain}&sort_by=${encodeURIComponent(sortBy)}&page=${currentPage}&query=${query}`
+        )
+      ).json();
+      sources = data.sources || [];
+      const listEl = document.getElementById("sourceList");
+      listEl.innerHTML = "";
+      sources.forEach((src, i) => {
+        const div = document.createElement("div");
+        div.className = "source-item" + (i === 0 ? " active" : "");
+        div.innerHTML = `<strong>${src.title}</strong><span>${src.citation_label}</span>`;
+        div.onclick = () => {
+          customExperience = null;
+          selectedSource = src;
+          document.querySelectorAll(".source-item").forEach(el => el.classList.remove("active"));
+          div.classList.add("active");
+          updateSelectedPaperUI(src);
+        };
+        listEl.appendChild(div);
+      });
+      if (sources.length) {
+        selectedSource = sources[0];
+        updateSelectedPaperUI(sources[0]);
+        if (data.notice) document.getElementById("sourceStatusText").textContent = data.notice;
+      } else {
+        updateSelectedPaperUI(null);
+        document.getElementById("sourceStatusText").textContent = data.notice || "No papers found — try another topic or page.";
+      }
+    }
+
+    function useCustomExperience() {
+      const title = document.getElementById("expTitle").value.trim();
+      const story_text = document.getElementById("expBody").value.trim();
+      const source_context = document.getElementById("expContext").value.trim();
+      const authors = document.getElementById("expAuthors").value.trim();
+      const yearRaw = document.getElementById("expYear").value.trim();
+      const reference_url = document.getElementById("expUrl").value.trim();
+      if (!title || !story_text) {
+        alert("Please enter both a title and abstract / story text.");
+        return;
+      }
+      selectedSource = null;
+      customExperience = {
+        title,
+        story_text,
+        source_context,
+        authors,
+        year: yearRaw ? parseInt(yearRaw, 10) : null,
+        reference_url,
+        pillar: authors || yearRaw ? "cognitive_psychology" : "real_experiences"
+      };
+      updateSelectedPaperUI({ title, citation_label: `Custom: ${title}`, url_or_doi: reference_url });
+    }
+
+    async function generateDraft() {
+      const btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+      btn.textContent = "Drafting with AI...";
+      try {
+        const payload = {
+          source: customExperience ? null : selectedSource,
+          experience_input: customExperience,
+          theme: document.getElementById("themeSelect").value,
+          monetization_goal: document.getElementById("goalSelect").value,
+          angle_style: document.getElementById("angleSelect").value
+        };
+        const res = await fetch("/api/projects/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          let errMsg = errText;
+          try { errMsg = JSON.parse(errText).detail || errText; } catch (_) {}
+          throw new Error(errMsg);
+        }
+        project = await res.json();
+        activeSlideIdx = 0;
+        renderEditor();
+        refreshPreview();
+      } catch (err) {
+        alert("Generation error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate AI Carousel & Reel Draft";
+      }
+    }
+
+    function renderEditor() {
+      if (!project) return;
+      const tabs = document.getElementById("slideTabs");
+      tabs.innerHTML = "";
+      project.deck.slides.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (idx === activeSlideIdx ? " active" : "");
+        btn.textContent = `Slide ${s.slide_number}`;
+        btn.onclick = () => { activeSlideIdx = idx; renderEditor(); refreshPreview(); };
+        tabs.appendChild(btn);
+      });
+      const slide = project.deck.slides[activeSlideIdx];
+      document.getElementById("edKicker").value = slide.kicker || "";
+      document.getElementById("edHeadline").value = slide.headline || "";
+      document.getElementById("edPaperTitle").value = slide.paper_title || "";
+      document.getElementById("edStat").value = slide.highlight_stat || "";
+      document.getElementById("edBody").value = slide.body || "";
+      document.getElementById("edBullets").value = (slide.bullet_points || []).join("\n");
+      document.getElementById("edSourceNote").value = slide.source_note || "";
+      document.getElementById("edCaption").value = project.deck.caption || "";
+      const rev = project.review;
+      document.getElementById("reviewStatus").textContent = rev
+        ? (rev.approved ? `Approved: ${rev.summary}` : `Issues: ${rev.issues.map(i => i.message).join("; ")}`)
+        : "Ready";
+      const paperCard = document.getElementById("postPaperCard");
+      const paperUrl = project.source?.url_or_doi || "";
+      if (paperUrl) {
+        document.getElementById("postPaperCitation").textContent = `${project.source.title} (${project.source.citation_label})`;
+        document.getElementById("postPaperLink").href = paperUrl;
+        paperCard.style.display = "flex";
+      } else {
+        paperCard.style.display = "none";
+      }
+    }
+
+    function updateCurrentSlide() {
+      if (!project) return;
+      const slide = project.deck.slides[activeSlideIdx];
+      slide.kicker = document.getElementById("edKicker").value;
+      slide.headline = document.getElementById("edHeadline").value;
+      slide.paper_title = document.getElementById("edPaperTitle").value;
+      slide.highlight_stat = document.getElementById("edStat").value || null;
+      slide.body = document.getElementById("edBody").value;
+      slide.bullet_points = document.getElementById("edBullets").value
+        .split("\n")
+        .map(line => line.trim())
+        .filter(Boolean);
+      slide.source_note = document.getElementById("edSourceNote").value;
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(refreshPreview, 180);
+    }
+
+    function updateCaption() {
+      if (!project) return;
+      project.deck.caption = document.getElementById("edCaption").value;
+    }
+
+    async function refreshPreview() {
+      if (!project) return;
+      const slide = project.deck.slides[activeSlideIdx];
+      const res = await fetch(`/api/projects/${project.project_id}/preview-slide`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slide,
+          total_slides: project.deck.slides.length,
+          theme: document.getElementById("themeSelect").value,
+          brand_handle: project.brand_handle,
+          fallback_citation: project.source.citation_label
+        })
+      });
+      document.getElementById("slidePreview").srcdoc = await res.text();
+    }
+
+    async function saveProject() {
+      if (!project) return;
+      project.theme = document.getElementById("themeSelect").value;
+      const res = await fetch(`/api/projects/${project.project_id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(project)
+      });
+      project = await res.json();
+      renderEditor();
+    }
+
+    async function exportAssets(includeReel) {
+      if (!project) { alert("Generate a draft first."); return; }
+      await saveProject();
+      const box = document.getElementById("exportBox");
+      box.textContent = "Rendering PNGs with Playwright...";
+      const res = await fetch(`/api/projects/${project.project_id}/export`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ include_reel: includeReel })
+      });
+      const data = await res.json();
+      box.innerHTML = `Exported ${data.slide_urls.length} slides!<br/>` +
+        `<a href="${data.preview_url}" target="_blank">Open Full Preview Gallery</a>` +
+        (data.reel_url ? `<br/><a href="${data.reel_url}" target="_blank">Open Reel MP4</a>` : "") +
+        (data.reel_note ? `<br/><span>${data.reel_note}</span>` : "");
+    }
+
+    init();
+  </script>
+</body>
+</html>

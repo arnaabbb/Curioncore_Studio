@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B3B2E" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <title>CurionCore — Independent Mobile Studio</title>
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --card: #FFFDF8;
+      --surface: #EFECE2;
+      --ink: #141413;
+      --green: #1B3B2E;
+      --muted: #57534E;
+      --accent: #9A3412;
+      --border: #D6CFC2;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+      padding-bottom: 84px;
+    }
+    .app-shell { max-width: 540px; margin: 0 auto; min-height: 100vh; }
+    header.topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--card); border-bottom: 2px solid var(--green);
+      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .brand-row h1 { margin: 0; font-family: Georgia, serif; font-size: 18px; color: var(--green); }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; }
+    .pill {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--accent);
+    }
+    .icon-btn {
+      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .key-banner {
+      background: #FEF3C7; color: #78350F; border-bottom: 1px solid #F59E0B;
+      padding: 9px 14px; font-size: 12px; display: none;
+    }
+    .tab-page { display: none; padding: 14px; flex-direction: column; gap: 12px; }
+    .tab-page.active { display: flex; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    h2 { margin: 0; font-family: Georgia, serif; font-size: 16px; color: var(--green); }
+    label {
+      font-size: 11px; font-weight: 800; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.6px; display: block; margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 10px; background: #FFFFFF; color: var(--ink);
+      font-family: inherit; font-size: 14px;
+    }
+    button.primary {
+      width: 100%; background: var(--accent); color: #FFFFFF; border: none;
+      border-radius: 12px; padding: 13px 16px; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    button.secondary {
+      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      white-space: nowrap; padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border); color: var(--ink); cursor: pointer;
+    }
+    .chip.active { background: var(--green); color: #FFFFFF; border-color: var(--green); }
+    .source-list { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; }
+    .source-item {
+      border: 1px solid var(--border); background: var(--surface);
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; cursor: pointer;
+    }
+    .source-item.active { border: 2px solid var(--accent); background: #FFF7ED; }
+    .source-item strong { display: block; margin-bottom: 3px; }
+    .preview-wrap {
+      width: 270px; height: 337.5px; align-self: center;
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface);
+    }
+    .preview-wrap img { width: 100%; height: 100%; display: block; }
+    .export-strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+    .export-slide {
+      flex: 0 0 230px; scroll-snap-align: start; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px; padding: 8px; text-align: center;
+    }
+    .export-slide img { width: 100%; border-radius: 8px; display: block; margin-bottom: 8px; }
+    .export-slide a {
+      display: block; text-decoration: none; background: var(--surface); color: var(--ink);
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px; font-size: 12px; font-weight: 700;
+    }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 540px; background: var(--card);
+      border-top: 1.5px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr);
+      z-index: 30; padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn { background: none; border: none; padding: 11px 6px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .nav-btn.active { color: var(--accent); border-top: 3px solid var(--accent); }
+    dialog {
+      border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+      max-width: 440px; width: 92%; background: var(--card);
+    }
+    .status-note { font-size: 12px; color: var(--muted); background: var(--surface); padding: 9px 11px; border-radius: 9px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <img src="./icon-192.png" alt="CurionCore" width="32" height="32" style="border-radius:50%;border:1px solid #D6CFC2;" />
+        <h1 id="headerBrand">CurionCore</h1>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill" id="modeBadge">OFFLINE DEMO</span>
+        <button id="installBtn" class="icon-btn" style="display:none;" onclick="installPWA()">Install</button>
+        <button class="icon-btn" onclick="openSettings()">&#9881;</button>
+      </div>
+    </header>
+    <div id="keyBanner" class="key-banner">
+      Running in <strong>Offline Demo</strong> mode. Tap <strong>&#9881;</strong> (top-right) to paste your free Gemini API key (saved privately on this phone only).
+    </div>
+
+    <!-- TAB 1: RESEARCH -->
+    <section id="tab-research" class="tab-page active">
+      <div class="card">
+        <h2>1. Find a Study or Story</h2>
+        <div class="chips" id="fieldChips">
+          <button class="chip active" onclick="pickDomain('psychology_cognition', this)">Psychology</button>
+          <button class="chip" onclick="pickDomain('neuroscience_habits', this)">Neuroscience</button>
+          <button class="chip" onclick="pickDomain('behavior_patterns', this)">Behavior</button>
+          <button class="chip" onclick="pickDomain('money_math', this)">Money Math</button>
+          <button class="chip" onclick="pickDomain('brand_strategy', this)">Brands</button>
+          <button class="chip" onclick="pickDomain('all', this)">All</button>
+        </div>
+
+        <div class="row">
+          <input id="searchQuery" value="" placeholder="Type any paper name or topic..." onkeydown="if(event.key==='Enter') findFromInternet()" />
+          <button class="secondary" onclick="findFromInternet()">Find</button>
+        </div>
+
+        <div class="row" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 11px;justify-content:space-between;">
+          <a id="scholarLink" href="https://scholar.google.com/scholar?q=cognitive+psychology" target="_blank" rel="noopener" style="font-size:12px;font-weight:700;color:var(--accent);text-decoration:none;">Google Scholar: Search This &#8599;</a>
+          <button type="button" class="secondary" onclick="togglePastePanel()" style="padding:5px 9px;font-size:11px;">+ Paste Paper</button>
+        </div>
+
+        <select id="providerSelect" onchange="resetAndFind()">
+          <option value="curated">Source: Curated Classics (Offline Ready)</option>
+          <option value="scholar_all">Source: All Internet Papers (Crossref + OpenAlex)</option>
+          <option value="openalex_latest">Source: Latest Papers (2024-2026)</option>
+          <option value="openalex">Source: OpenAlex (All Years)</option>
+        </select>
+
+        <div class="source-list" id="sourceList"></div>
+
+        <div id="pagerRow" class="row" style="justify-content:space-between;display:none;">
+          <button class="secondary" onclick="changePage(-1)">&larr; Prev</button>
+          <span id="pageLabel" style="font-size:12px;font-weight:700;color:var(--muted);">Page 1</span>
+          <button class="secondary" onclick="changePage(1)">More &rarr;</button>
+        </div>
+
+        <div class="status-note" id="sourceStatus" style="display:flex;flex-direction:column;gap:6px;">
+          <span id="sourceStatusText">Ready: Curated classics</span>
+          <div id="selectedLinkRow" class="row" style="display:none;flex-wrap:wrap;">
+            <a id="selectedPaperLink" href="#" target="_blank" rel="noopener" style="font-weight:700;color:var(--accent);">Open Original Paper &#8599;</a>
+            <button type="button" class="secondary" onclick="copySelectedPaperLink()" style="padding:5px 10px;font-size:11px;">Copy Paper Link</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <details id="moreOptionsBox">
+          <summary style="font-weight:700;color:var(--muted);cursor:pointer;font-size:13px;">More options (Sort, Paste Google Scholar / Story)</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+            <select id="sortSelect" onchange="resetAndFind()">
+              <option value="relevance_score:desc">Sort: Most Relevant</option>
+              <option value="cited_by_count:desc">Sort: Most Cited</option>
+              <option value="publication_year:desc">Sort: Newest</option>
+            </select>
+            <hr style="border:none;border-top:1px solid var(--border);margin:2px 0;" />
+            <input id="custTitle" placeholder="Paste Google Scholar title or experience" />
+            <div class="row">
+              <input id="custAuthors" placeholder="Authors (optional)" />
+              <input id="custYear" type="number" placeholder="Year" style="max-width:90px;" />
+            </div>
+            <input id="custContext" value="Peer-Reviewed Study / Field Note" placeholder="Journal or context" />
+            <input id="custUrl" placeholder="DOI or URL" />
+            <textarea id="custBody" rows="3" placeholder="Paste abstract or real story..."></textarea>
+            <button class="secondary" onclick="useCustomInput()">Use This Input</button>
+          </div>
+        </details>
+
+        <div class="row">
+          <div style="flex:1">
+            <label>Theme</label>
+            <select id="themeSelect">
+              <option value="journal_cream">Journal Cream</option>
+              <option value="dark_noir">Dark Noir</option>
+              <option value="swiss_contrast">Swiss Contrast</option>
+            </select>
+          </div>
+          <div style="flex:1">
+            <label>CTA Goal</label>
+            <select id="goalSelect">
+              <option value="dm_lead_magnet">Comment-to-DM</option>
+              <option value="digital_product">Digital Product</option>
+              <option value="affiliate_offer">Affiliate Offer</option>
+              <option value="sponsor_spotlight">Sponsor Slot</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="primary" id="genBtn" onclick="generatePost()">Generate 6-Slide Research Post</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: EDIT -->
+    <section id="tab-edit" class="tab-page">
+      <div class="card">
+        <h2>2. Preview &amp; Edit Slides</h2>
+        <div class="chips" id="slideChips"></div>
+        <div class="preview-wrap"><img id="slidePreviewImg" alt="Slide preview" /></div>
+        <div>
+          <label>Kicker</label>
+          <input id="edKicker" oninput="editSlide()" />
+        </div>
+        <div>
+          <label>Hook / Slide Headline</label>
+          <input id="edHeadline" oninput="editSlide()" />
+        </div>
+        <div>
+          <label>Paper Title (Smaller Below Hook on Slide 1)</label>
+          <input id="edPaperTitle" oninput="editSlide()" />
+        </div>
+        <div>
+          <label>Highlight Badge</label>
+          <input id="edStat" oninput="editSlide()" />
+        </div>
+        <div>
+          <label>Body Copy</label>
+          <textarea id="edBody" rows="3" oninput="editSlide()"></textarea>
+        </div>
+        <div>
+          <label>Bullet Points (One per line)</label>
+          <textarea id="edBullets" rows="3" oninput="editSlide()"></textarea>
+        </div>
+        <div>
+          <label>Source Citation Footer</label>
+          <input id="edSourceNote" oninput="editSlide()" />
+        </div>
+        <div>
+          <label>Instagram Caption</label>
+          <textarea id="edCaption" rows="4" oninput="editCaption()"></textarea>
+        </div>
+        <button class="primary" onclick="exportAllSlides()">Export 1080x1350 PNG Slides &rarr;</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: EXPORT -->
+    <section id="tab-export" class="tab-page">
+      <div class="card">
+        <h2>3. Download &amp; Post to Instagram</h2>
+        <div class="status-note" id="exportStatus">Generate a post, then export ready-to-upload 1080x1350 PNG slides right on your phone.</div>
+        <div class="export-strip" id="exportStrip"></div>
+        <a id="zipBtn" href="#" download="curioncore_slides.zip" style="display:none;text-decoration:none;">
+          <button class="primary" type="button">Download All Slides (.zip)</button>
+        </a>
+        <button class="secondary" id="copyCapBtn" style="display:none;" onclick="copyCaption()">Copy Instagram Caption &amp; Hashtags</button>
+        <div class="status-note" id="exportPaperCard" style="display:none;flex-direction:column;gap:6px;">
+          <strong>Linked Research Paper</strong>
+          <span id="exportPaperCitation"></span>
+          <div class="row">
+            <a id="exportPaperLink" href="#" target="_blank" rel="noopener" style="font-weight:700;color:var(--accent);">Open Paper &#8599;</a>
+            <button type="button" class="secondary" onclick="copyExportPaperLink()" style="padding:5px 10px;font-size:11px;">Copy Paper Link</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-research" onclick="switchTab('research')">1. Research</button>
+    <button class="nav-btn" id="nav-edit" onclick="switchTab('edit')">2. Edit</button>
+    <button class="nav-btn" id="nav-export" onclick="switchTab('export')">3. Export</button>
+  </nav>
+
+  <dialog id="settingsDlg">
+    <h2 style="margin-bottom:10px;">Phone App Settings</h2>
+    <label>Gemini API Key (Stored only on this phone)</label>
+    <input id="cfgKey" type="password" placeholder="Paste your free Gemini API key" />
+    <label style="margin-top:8px;">Brand Name</label>
+    <input id="cfgBrandName" value="CurionCore" />
+    <label style="margin-top:8px;">Instagram Handle</label>
+    <input id="cfgBrandHandle" value="@curioncore" />
+    <div class="row" style="margin-top:12px;justify-content:flex-end;">
+      <button class="secondary" onclick="document.getElementById('settingsDlg').close()">Close</button>
+      <button class="primary" style="width:auto;" onclick="saveSettings()">Save</button>
+    </div>
+  </dialog>
+
+  <script>
+    const THEMES = {
+      journal_cream: {
+        bgPrimary: "#F6F3EC", bgCard: "#EFECE2", bgTint: "#E7E1D3",
+        textPrimary: "#141413", textMuted: "#57534E", accent: "#9A3412",
+        accentSoft: "#B45309", border: "#D6CFC2", rule: "#1C1917"
+      },
+      dark_noir: {
+        bgPrimary: "#0B0E11", bgCard: "#141920", bgTint: "#1D242E",
+        textPrimary: "#F8FAFC", textMuted: "#94A3B8", accent: "#10B981",
+        accentSoft: "#34D399", border: "#273240", rule: "#334155"
+      },
+      swiss_contrast: {
+        bgPrimary: "#FFFFFF", bgCard: "#F4F4F5", bgTint: "#E4E4E7",
+        textPrimary: "#09090B", textMuted: "#52525B", accent: "#1D4ED8",
+        accentSoft: "#2563EB", border: "#D4D4D8", rule: "#09090B"
+      }
+    };
+
+    const CURATED_STUDIES = [
+      {
+        source_id: "curated-dopamine",
+        pillar: "cognitive_psychology",
+        title: "A Neural Substrate of Prediction and Reward: Why Dopamine Spikes on Anticipation, Not Outcome",
+        authors: ["Wolfram Schultz", "Peter Dayan", "P. Read Montague"],
+        publication: "Science",
+        year: 1997,
+        url_or_doi: "https://doi.org/10.1126/science.275.5306.1593",
+        citation_label: "Schultz, Dayan & Montague (1997) · Science",
+        abstract_or_excerpt: "Neuroscience recordings of midbrain dopamine neurons revealed that dopamine encodes reward prediction error rather than pleasure itself. Once a cue predicts a reward, the dopamine spike shifts forward to the cue, while an expected reward produces zero extra spike and a missing reward drops dopamine below baseline."
+      },
+      {
+        source_id: "curated-credit-card",
+        pillar: "money_math",
+        title: "Always Leave Home Without It: How Credit Cards Inflate Willingness to Pay by Up to 100%",
+        authors: ["Drazen Prelec", "Duncan Simester"],
+        publication: "Marketing Letters (MIT Sloan)",
+        year: 2001,
+        url_or_doi: "https://doi.org/10.1023/A:1008196717017",
+        citation_label: "Prelec & Simester (2001) · Marketing Letters",
+        abstract_or_excerpt: "MIT Sloan researchers ran sealed-bid auctions for sold-out sports tickets and gift certificates. Half of MBA participants paid cash within 24 hours; half paid by credit card. Credit-card bidders offered up to 100% more ($60.64 vs $28.51) because cards decouple the pleasure of buying from immediate pain of paying."
+      },
+      {
+        source_id: "curated-decoy",
+        pillar: "brand_secrets",
+        title: "The Decoy Effect: How Adding an Inferior Tier Lifts Premium Sales by 20% to 40%",
+        authors: ["Joel Huber", "John W. Payne", "Christopher Puto"],
+        publication: "Journal of Consumer Research",
+        year: 1982,
+        url_or_doi: "https://doi.org/10.1086/208899",
+        citation_label: "Huber, Payne & Puto (1982) · J. Consumer Research",
+        abstract_or_excerpt: "Introducing a third asymmetrically dominated decoy option—priced nearly as high as the premium option but clearly inferior—shifts buyers sharply toward the high-margin target, lifting premium choice by 20% to 40%."
+      },
+      {
+        source_id: "curated-habits",
+        pillar: "cognitive_psychology",
+        title: "A New Look at Habits and the Habitual Mind: Why ~43% of Daily Actions Run on Autopilot",
+        authors: ["Wendy Wood", "David T. Neal"],
+        publication: "Psychological Review",
+        year: 2007,
+        url_or_doi: "https://doi.org/10.1037/0033-295X.114.4.843",
+        citation_label: "Wood & Neal (2007) · Psychological Review",
+        abstract_or_excerpt: "Diary studies show roughly 43% of everyday behaviors repeat in the same context almost daily without conscious deliberation. Changing surrounding environmental cues—not relying on motivation—breaks stubborn habit loops."
+      },
+      {
+        source_id: "curated-choice-overload",
+        pillar: "brand_secrets",
+        title: "When Choice is Demotivating: Can One Desire Too Much of a Good Thing?",
+        authors: ["Sheena S. Iyengar", "Mark R. Lepper"],
+        publication: "Journal of Personality and Social Psychology",
+        year: 2000,
+        url_or_doi: "https://doi.org/10.1037/0022-3514.79.6.995",
+        citation_label: "Iyengar & Lepper (2000) · JPSP",
+        abstract_or_excerpt: "In a grocery-store tasting experiment, a 24-jam display drew 60% browsers but only 3% buyers, whereas a 6-jam display converted 30% of visitors—a 10x sales lift. Excess options trigger decision paralysis."
+      }
+    ];
+
+    const DOMAIN_PRESETS = {
+      psychology_cognition: ["cognitive bias decision making psychology heuristic", "cognitive_psychology"],
+      neuroscience_habits: ["neuroscience dopamine habit formation prefrontal cortex", "cognitive_psychology"],
+      behavior_patterns: ["human behavior patterns self control willpower procrastination", "cognitive_psychology"],
+      money_math: ["behavioral economics household finance spending saving", "money_math"],
+      brand_strategy: ["consumer psychology pricing strategy brand loyalty", "brand_secrets"],
+      all: ["cognitive psychology decision making", "cognitive_psychology"]
+    };
+
+    const GEMINI_MODELS = [
+      "gemini-3-flash-preview",
+      "gemini-3.1-flash-lite-preview",
+      "gemini-flash-latest",
+      "gemini-3.1-flash-lite"
+    ];
+
+    let currentDomain = "psychology_cognition";
+    let currentPage = 1;
+    let sources = [...CURATED_STUDIES];
+    let selectedSource = CURATED_STUDIES[0];
+    let customInput = null;
+    let deck = null;
+    let activeSlideIdx = 0;
+    let deferredPrompt = null;
+    let lastZipUrl = null;
+    let exportedUrls = [];
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBtn").style.display = "inline-block";
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installBtn").style.display = "none";
+    }
+
+    function getBrand() {
+      return {
+        name: localStorage.getItem("cc_brand_name") || "CurionCore",
+        handle: localStorage.getItem("cc_brand_handle") || "@curioncore",
+        key: localStorage.getItem("cc_gemini_key") || ""
+      };
+    }
+
+    function refreshHeader() {
+      const b = getBrand();
+      document.getElementById("headerBrand").textContent = b.name;
+      document.getElementById("modeBadge").textContent = b.key ? "GEMINI READY" : "OFFLINE DEMO";
+      document.getElementById("keyBanner").style.display = b.key ? "none" : "block";
+    }
+
+    function openSettings() {
+      const b = getBrand();
+      document.getElementById("cfgKey").value = b.key;
+      document.getElementById("cfgBrandName").value = b.name;
+      document.getElementById("cfgBrandHandle").value = b.handle;
+      document.getElementById("settingsDlg").showModal();
+    }
+
+    function saveSettings() {
+      localStorage.setItem("cc_gemini_key", document.getElementById("cfgKey").value.trim());
+      localStorage.setItem("cc_brand_name", document.getElementById("cfgBrandName").value.trim() || "CurionCore");
+      localStorage.setItem("cc_brand_handle", document.getElementById("cfgBrandHandle").value.trim() || "@curioncore");
+      document.getElementById("settingsDlg").close();
+      refreshHeader();
+      if (deck) renderEditorPreview();
+    }
+
+    function switchTab(name) {
+      ["research", "edit", "export"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === name);
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === name);
+      });
+    }
+
+    function reconstructAbstract(inv) {
+      if (!inv) return "";
+      const items = [];
+      for (const [w, positions] of Object.entries(inv)) {
+        for (const p of positions) items.push([p, w]);
+      }
+      items.sort((a, b) => a[0] - b[0]);
+      return items.map(x => x[1]).join(" ").trim();
+    }
+
+    function pickDomain(domain, btn) {
+      currentDomain = domain;
+      document.querySelectorAll("#fieldChips .chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      const [q] = DOMAIN_PRESETS[domain] || DOMAIN_PRESETS.all;
+      document.getElementById("searchQuery").value = q;
+      if (document.getElementById("providerSelect").value === "curated") {
+        document.getElementById("providerSelect").value = "openalex_latest";
+      }
+      resetAndFind();
+    }
+
+    function togglePastePanel() {
+      const box = document.getElementById("moreOptionsBox");
+      box.open = !box.open;
+      if (box.open) document.getElementById("custTitle").focus();
+    }
+
+    function findFromInternet() {
+      const prov = document.getElementById("providerSelect");
+      if (prov.value === "curated") prov.value = "scholar_all";
+      resetAndFind();
+    }
+
+    function resetAndFind() { currentPage = 1; discoverSources(); }
+    function changePage(d) {
+      if (document.getElementById("providerSelect").value === "curated") return;
+      currentPage = Math.max(1, currentPage + d);
+      discoverSources();
+    }
+
+    function stripHtmlTags(raw) {
+      return (raw || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    async function fetchCrossrefTitles(query, page, pillar) {
+      const url = `https://api.crossref.org/works?query.title=${encodeURIComponent(query)}&rows=5&offset=${Math.max(0, (page - 1) * 5)}&sort=relevance`;
+      const resp = await fetch(url);
+      if (!resp.ok) return [];
+      const items = (await resp.json()).message?.items || [];
+      const out = [];
+      for (const it of items) {
+        const title = stripHtmlTags(it.title?.[0] || "");
+        if (!title) continue;
+        const authors = (it.author || []).slice(0, 3).map(a => `${a.given || ""} ${a.family || ""}`.trim()).filter(Boolean);
+        const pub = stripHtmlTags(it["container-title"]?.[0] || "") || "Peer-Reviewed Publication";
+        const dp = (it["published-print"] || it["published-online"] || it.created || {})["date-parts"]?.[0];
+        const year = dp ? dp[0] : null;
+        const doi = it.DOI ? `https://doi.org/${it.DOI}` : (it.URL || "");
+        const abs = stripHtmlTags(it.abstract || "") || `Published study '${title}' in ${pub}${year ? ` (${year})` : ""}. Open the DOI link to view full details.`;
+        const firstAuth = authors[0] ? authors[0].split(" ").slice(-1)[0] : pub;
+        out.push({
+          source_id: doi || title,
+          pillar,
+          title,
+          authors,
+          publication: pub,
+          year,
+          url_or_doi: doi,
+          citation_label: `${firstAuth}${year ? ` (${year})` : ""} · ${pub}`,
+          abstract_or_excerpt: abs.slice(0, 2600)
+        });
+      }
+      return out;
+    }
+
+    async function discoverSources() {
+      const provider = document.getElementById("providerSelect").value;
+      const sortBy = document.getElementById("sortSelect").value;
+      const q = document.getElementById("searchQuery").value.trim();
+      document.getElementById("pagerRow").style.display = provider === "curated" ? "none" : "flex";
+      document.getElementById("pageLabel").textContent = `Page ${currentPage}`;
+      const sl = document.getElementById("scholarLink");
+      sl.href = `https://scholar.google.com/scholar?q=${encodeURIComponent(q || "cognitive psychology")}`;
+      sl.textContent = q ? `Google Scholar: "${q.slice(0, 20)}${q.length > 20 ? "..." : ""}" ↗` : "Google Scholar: Search This ↗";
+
+      if (provider === "curated") {
+        sources = [...CURATED_STUDIES];
+        renderSourceList("Ready: Curated classics");
+        return;
+      }
+
+      document.getElementById("sourceStatusText").textContent = "Searching internet papers...";
+      try {
+        const [presetQ, presetPillar] = DOMAIN_PRESETS[currentDomain] || DOMAIN_PRESETS.all;
+        const query = q || presetQ;
+        const combined = [];
+        const seen = new Set();
+
+        if (provider === "scholar_all" && q) {
+          try {
+            const crList = await fetchCrossrefTitles(query, currentPage, presetPillar);
+            for (const item of crList) {
+              const k = item.title.toLowerCase();
+              if (!seen.has(k)) { seen.add(k); combined.push(item); }
+            }
+          } catch (_) {}
+        }
+
+        const yearFilter = provider === "openalex_latest" ? ",publication_year:>2023" : "";
+        const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&filter=has_abstract:true,language:en,type:article|preprint|book-chapter${yearFilter}&sort=${encodeURIComponent(sortBy)}&page=${currentPage}&per-page=10`;
+        const resp = await fetch(url);
+        if (resp.ok) {
+          const data = await resp.json();
+          for (const w of (data.results || [])) {
+            const abs = reconstructAbstract(w.abstract_inverted_index);
+            if (!abs) continue;
+            const title = (w.display_name || w.title || "Untitled Study").trim();
+            const k = title.toLowerCase();
+            if (seen.has(k)) continue;
+            seen.add(k);
+            const year = w.publication_year || null;
+            const authors = (w.authorships || []).slice(0, 3).map(a => a.author?.display_name).filter(Boolean);
+            const pub = w.primary_location?.source?.display_name || "Peer-Reviewed Journal";
+            const doi = w.doi || w.id || "";
+            const firstAuth = authors[0] ? authors[0].split(" ").slice(-1)[0] : pub;
+            const cited = w.cited_by_count ? ` (Cited by ${w.cited_by_count.toLocaleString()} academic works.)` : "";
+            combined.push({
+              source_id: w.id || title,
+              pillar: presetPillar,
+              title,
+              authors,
+              publication: pub,
+              year,
+              url_or_doi: doi,
+              citation_label: `${firstAuth}${year ? ` (${year})` : ""} · ${pub}`,
+              abstract_or_excerpt: `${abs.slice(0, 2600)}${cited}`
+            });
+          }
+        }
+        sources = combined.slice(0, 10);
+        renderSourceList(sources.length ? `Found ${sources.length} papers online` : "No papers found — try another spelling or tap Google Scholar ↗.");
+      } catch (err) {
+        sources = [...CURATED_STUDIES];
+        renderSourceList(`Search error (${err.message}); showing curated classics.`);
+      }
+    }
+
+    function updateSelectedPaperUI(src, msgOverride = "") {
+      const textEl = document.getElementById("sourceStatusText");
+      const linkRow = document.getElementById("selectedLinkRow");
+      const linkEl = document.getElementById("selectedPaperLink");
+      if (!src) {
+        textEl.textContent = msgOverride || "Pick a study above.";
+        linkRow.style.display = "none";
+        return;
+      }
+      textEl.textContent = msgOverride || `Selected: ${src.citation_label || src.title}`;
+      const url = src.url_or_doi || "";
+      if (url) {
+        linkEl.href = url;
+        linkRow.style.display = "flex";
+      } else {
+        linkRow.style.display = "none";
+      }
+    }
+
+    async function copySelectedPaperLink() {
+      const src = customInput || selectedSource;
+      const url = src?.url_or_doi || "";
+      if (!url) return;
+      await navigator.clipboard.writeText(url);
+      document.getElementById("sourceStatusText").textContent = "Paper link copied!";
+    }
+
+    async function copyExportPaperLink() {
+      const url = deck?._source?.url_or_doi || "";
+      if (!url) return;
+      await navigator.clipboard.writeText(url);
+      alert("Paper link copied!");
+    }
+
+    function renderSourceList(statusMsg) {
+      const list = document.getElementById("sourceList");
+      list.innerHTML = "";
+      sources.forEach((src, i) => {
+        const div = document.createElement("div");
+        div.className = "source-item" + (i === 0 ? " active" : "");
+        div.innerHTML = `<strong>${src.title}</strong><span>${src.citation_label}</span>`;
+        div.onclick = () => {
+          customInput = null;
+          selectedSource = src;
+          document.querySelectorAll(".source-item").forEach(x => x.classList.remove("active"));
+          div.classList.add("active");
+          updateSelectedPaperUI(src);
+        };
+        list.appendChild(div);
+      });
+      if (sources.length) {
+        selectedSource = sources[0];
+        updateSelectedPaperUI(sources[0], statusMsg);
+      } else {
+        updateSelectedPaperUI(null, statusMsg);
+      }
+    }
+
+    function useCustomInput() {
+      const title = document.getElementById("custTitle").value.trim();
+      const body = document.getElementById("custBody").value.trim();
+      if (!title || !body) { alert("Enter both title and abstract/story."); return; }
+      const authors = document.getElementById("custAuthors").value.split(",").map(s => s.trim()).filter(Boolean);
+      const y = parseInt(document.getElementById("custYear").value.trim(), 10) || null;
+      const pub = document.getElementById("custContext").value.trim() || "Field Note";
+      const firstAuth = authors[0] ? authors[0].split(" ").slice(-1)[0] : pub;
+      customInput = {
+        source_id: "custom-" + Date.now(),
+        pillar: authors.length || y ? "cognitive_psychology" : "real_experiences",
+        title,
+        authors,
+        publication: pub,
+        year: y,
+        url_or_doi: document.getElementById("custUrl").value.trim(),
+        citation_label: `${firstAuth}${y ? ` (${y})` : ""} · ${pub}`,
+        abstract_or_excerpt: body
+      };
+      updateSelectedPaperUI(customInput, `Custom input active: ${title}`);
+    }
+
+    function extractJson(raw) {
+      const m = raw.trim().match(/```(?:json)?\s*(\{[\s\S]*\})\s*```/);
+      const cleaned = m ? m[1] : raw.trim();
+      try { return JSON.parse(cleaned); }
+      catch (_) {
+        const s = cleaned.indexOf("{"), e = cleaned.lastIndexOf("}");
+        return JSON.parse(cleaned.slice(s, e + 1));
+      }
+    }
+
+    function truncateWords(txt, maxChars) {
+      const c = (txt || "").replace(/\s+/g, " ").trim();
+      if (c.length <= maxChars) return c;
+      const cut = c.slice(0, maxChars).replace(/\s+\S*$/, "").replace(/[ -:,;]+$/, "");
+      return cut || c.slice(0, maxChars);
+    }
+
+    function buildOfflineDeck(src) {
+      const sents = src.abstract_or_excerpt.split(/(?<=[.!?])\s+/).filter(Boolean);
+      const s1 = sents[0] || src.abstract_or_excerpt.slice(0, 180);
+      const s2 = sents[1] || s1;
+      const s3 = sents[2] || s2;
+      const s4 = sents[3] || s3;
+      const authors = (src.authors && src.authors.length) ? src.authors.join(", ") : src.publication;
+      const statM = src.abstract_or_excerpt.match(/(\$\d[\d,.]*|\d+(?:\.\d+)?%|\b2x\b)/);
+      const badge = statM ? statM[1] : "RESEARCH BRIEF";
+      const doi = src.url_or_doi || "CurionCore Archive";
+      return {
+        title: src.title.slice(0, 90),
+        pillar: src.pillar || "cognitive_psychology",
+        slides: [
+          {
+            slide_number: 1, role: "hook", kicker: "01 · THE HOOK",
+            headline: truncateWords(src.title, 48), paper_title: src.title,
+            highlight_stat: badge, body: truncateWords(s1, 170),
+            bullet_points: [`Authors: ${authors}`, `Published: ${src.publication} (${src.year || "Documented"})`],
+            chart: null, source_note: src.citation_label
+          },
+          {
+            slide_number: 2, role: "problem", kicker: "02 · THE PROBLEM",
+            headline: "Why researchers investigated this gap", paper_title: "",
+            highlight_stat: null, body: truncateWords(s1, 175),
+            bullet_points: [
+              "Standard assumptions overlooked real cognitive and emotional friction.",
+              "Measuring baseline choices shows where intuition fails."
+            ],
+            chart: null, source_note: src.citation_label
+          },
+          {
+            slide_number: 3, role: "core_idea", kicker: "03 · THE CORE IDEA",
+            headline: "The central mechanism behind the study", paper_title: "",
+            highlight_stat: badge, body: truncateWords(s2, 180),
+            bullet_points: [truncateWords(s3, 105), "Small cue or framing shifts alter decisions predictably."],
+            chart: null, source_note: src.citation_label
+          },
+          {
+            slide_number: 4, role: "methodology", kicker: "04 · HOW THEY DID IT",
+            headline: "Study design, sample & evaluation", paper_title: "",
+            highlight_stat: null, body: truncateWords(s2, 170),
+            bullet_points: [`Source: ${src.publication}`, "Compared baseline control vs. treatment condition.", "Measured choice delta and behavioral shift."],
+            chart: null, source_note: src.citation_label
+          },
+          {
+            slide_number: 5, role: "results", kicker: "05 · THE RESULTS (EVIDENCE)",
+            headline: "What the experiments actually proved", paper_title: "",
+            highlight_stat: badge, body: truncateWords(s3, 160),
+            bullet_points: [truncateWords(s4, 105)],
+            chart: { title: "Baseline vs. Study Condition (Demo)", labels: ["Control", "Study Group"], values: [100, 62], unit_suffix: "%" },
+            source_note: src.citation_label
+          },
+          {
+            slide_number: 6, role: "why_it_matters", kicker: "06 · WHY IT MATTERS",
+            headline: "Real-world impact and source link", paper_title: "",
+            highlight_stat: "COMMENT STUDY", body: truncateWords(s4, 160),
+            bullet_points: ["Apply this rule when auditing habits, pricing, or spending.", `DOI / Source: ${doi}`],
+            chart: null, source_note: src.citation_label
+          }
+        ],
+        caption: `${src.title}\n\n${s1}\n\nSave this breakdown and comment STUDY for the link.\nSource: ${src.citation_label}\nEducational content only — not personalized financial advice.`,
+        hashtags: ["#curioncore", "#psychology", "#neuroscience", "#research"]
+      };
+    }
+
+    async function callGeminiDraft(src, apiKey, goal) {
+      const sysPrompt = `You are a senior research editor for CurionCore (@curioncore). Transform the supplied SourceDocument into a deeply informative 6-slide Instagram Carousel JSON matching:
+Slide 1 (role:"hook", kicker:"01 · THE HOOK"): curiosity-gap headline <=14 words, paper_title (exact original title), body 18-40 words, bullet_points [Authors & Institution, Published: Year], highlight_stat.
+Slide 2 (role:"problem", kicker:"02 · THE PROBLEM"): headline, body explaining WHY behind research, 2-3 bullets.
+Slide 3 (role:"core_idea", kicker:"03 · THE CORE IDEA"): headline, simple clear explanation, 2-3 bullets.
+Slide 4 (role:"methodology", kicker:"04 · HOW THEY DID IT"): headline, study design body, 3 bullets (methodology, dataset/sample, metric).
+Slide 5 (role:"results", kicker:"05 · THE RESULTS (EVIDENCE)"): headline, findings body, highlight_stat, chart {title, labels (2-4), values (numbers), unit_suffix}, 2 bullets.
+Slide 6 (role:"why_it_matters", kicker:"06 · WHY IT MATTERS"): headline, impact body, 3 bullets (application, limits, DOI/link + CTA for ${goal}).
+Never fabricate numbers. Cite "${src.citation_label}" in every slide.source_note. Include "Educational content only — not personalized financial advice." at end of caption for money topics.
+Return ONLY JSON: {"deck":{"title":"string","pillar":"${src.pillar}","slides":[...],"caption":"string","hashtags":["#tag"]}}`;
+
+      const body = {
+        system_instruction: { parts: [{ text: sysPrompt }] },
+        contents: [{ role: "user", parts: [{ text: JSON.stringify({ source: src, monetization_goal: goal }) }] }],
+        generationConfig: { temperature: 0.7, responseMimeType: "application/json" }
+      };
+
+      let lastErr = "";
+      for (const model of GEMINI_MODELS) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify(body)
+        });
+        if ([404, 429, 503].includes(res.status)) {
+          lastErr = `${model} HTTP ${res.status}`;
+          continue;
+        }
+        if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+        const data = await res.json();
+        const parts = data.candidates?.[0]?.content?.parts || [];
+        const text = parts.filter(p => !p.thought).map(p => p.text || "").join("");
+        const parsed = extractJson(text);
+        const d = parsed.deck || parsed;
+        d.slides.forEach((s, i) => {
+          s.slide_number = i + 1;
+          if (i === 0 && !s.paper_title) s.paper_title = src.title;
+          if (!s.source_note) s.source_note = src.citation_label;
+        });
+        return d;
+      }
+      throw new Error(`All Gemini models busy (${lastErr})`);
+    }
+
+    async function generatePost() {
+      const src = customInput || selectedSource || CURATED_STUDIES[0];
+      const btn = document.getElementById("genBtn");
+      btn.disabled = true;
+      btn.textContent = "Drafting 6-Slide Research Post...";
+      try {
+        const { key } = getBrand();
+        const goal = document.getElementById("goalSelect").value;
+        deck = key ? await callGeminiDraft(src, key, goal) : buildOfflineDeck(src);
+        deck._source = src;
+        activeSlideIdx = 0;
+        renderEditor();
+        switchTab("edit");
+      } catch (err) {
+        alert("Generation error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate 6-Slide Research Post";
+      }
+    }
+
+    function wrapLines(ctx, text, maxWidth) {
+      const words = (text || "").split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = "";
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke, lineWidth = 2) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+    }
+
+    function renderSlideToCanvas(slide, totalSlides) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext("2d");
+      const t = THEMES[document.getElementById("themeSelect").value] || THEMES.journal_cream;
+      const brand = getBrand();
+
+      // Background & subtle editorial grid
+      ctx.fillStyle = t.bgPrimary;
+      ctx.fillRect(0, 0, 1080, 1350);
+      ctx.strokeStyle = "rgba(20, 20, 19, 0.04)";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= 1080; gx += 54) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 1350); ctx.stroke();
+      }
+      for (let gy = 0; gy <= 1350; gy += 54) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(1080, gy); ctx.stroke();
+      }
+
+      // Masthead: CC crest + brand + slide counter
+      ctx.beginPath();
+      ctx.arc(106, 94, 28, 0, Math.PI * 2);
+      ctx.fillStyle = t.bgCard; ctx.fill();
+      ctx.strokeStyle = "#1B3B2E"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(106, 94, 23, 0, Math.PI * 2);
+      ctx.strokeStyle = "#C2842C"; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = "#1B3B2E";
+      ctx.font = "bold 20px Georgia, serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("CC", 106, 95);
+
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = t.textPrimary;
+      ctx.font = "bold 24px Georgia, serif";
+      ctx.fillText(brand.name, 148, 88);
+      ctx.fillStyle = t.textMuted;
+      ctx.font = "500 19px Inter, Arial, sans-serif";
+      ctx.fillText(brand.handle, 148, 114);
+
+      const counterText = `${String(slide.slide_number).padStart(2, "0")} / ${String(totalSlides).padStart(2, "0")}`;
+      roundRect(ctx, 862, 68, 140, 48, 24, t.bgCard, t.border, 1.5);
+      ctx.fillStyle = t.accent;
+      ctx.font = "bold 22px Inter, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(counterText, 932, 99);
+      ctx.textAlign = "left";
+
+      ctx.strokeStyle = t.rule; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(78, 144); ctx.lineTo(1002, 144); ctx.stroke();
+
+      let y = 216;
+      const maxW = 924;
+
+      if (slide.kicker) {
+        ctx.beginPath(); ctx.arc(84, y - 7, 6, 0, Math.PI * 2);
+        ctx.fillStyle = t.accent; ctx.fill();
+        ctx.fillStyle = t.accent;
+        ctx.font = "800 21px Inter, Arial, sans-serif";
+        ctx.fillText(slide.kicker.toUpperCase(), 102, y);
+        y += 58;
+      }
+
+      // Headline
+      const headSize = slide.role === "hook" ? 56 : 48;
+      ctx.font = `bold ${headSize}px Georgia, serif`;
+      ctx.fillStyle = t.textPrimary;
+      const headLines = wrapLines(ctx, slide.headline, maxW);
+      for (const hl of headLines) {
+        ctx.fillText(hl, 78, y);
+        y += headSize * 1.16;
+      }
+      y += 6;
+
+      // Paper Title subtitle on Slide 1
+      if (slide.paper_title) {
+        ctx.font = "600 29px Georgia, serif";
+        const subLines = wrapLines(ctx, slide.paper_title, maxW - 24);
+        const blockH = subLines.length * 38;
+        ctx.fillStyle = t.accent;
+        ctx.fillRect(78, y - 24, 4, blockH);
+        ctx.fillStyle = t.textMuted;
+        for (const sl of subLines) {
+          ctx.fillText(sl, 98, y);
+          y += 38;
+        }
+        y += 10;
+      }
+
+      if (slide.role === "hook") {
+        ctx.fillStyle = t.accent;
+        roundRect(ctx, 78, y - 10, 110, 6, 3, t.accent, null);
+        y += 22;
+      }
+
+      // Highlight Stat Pill
+      if (slide.highlight_stat) {
+        ctx.font = "800 23px Inter, Arial, sans-serif";
+        const pillW = Math.min(maxW, ctx.measureText(slide.highlight_stat).width + 48);
+        roundRect(ctx, 78, y - 12, pillW, 48, 10, t.accent, null);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(slide.highlight_stat, 102, y + 20);
+        y += 64;
+      }
+
+      // Inline Chart
+      if (slide.chart && slide.chart.labels && slide.chart.labels.length >= 2) {
+        const ch = slide.chart;
+        const chartH = (ch.title ? 54 : 22) + ch.labels.length * 60 + 24;
+        roundRect(ctx, 78, y - 10, maxW, chartH, 16, t.bgCard, t.border, 1.5);
+        let cy = y + 26;
+        if (ch.title) {
+          ctx.fillStyle = t.textMuted;
+          ctx.font = "bold 20px Inter, Arial, sans-serif";
+          ctx.fillText(ch.title.toUpperCase(), 106, cy);
+          cy += 42;
+        }
+        const vals = ch.values.map(Number);
+        const hasNeg = vals.some(v => v < 0);
+        const maxPos = Math.max(0, ...vals.filter(v => v > 0));
+        const maxNeg = Math.max(0, ...vals.filter(v => v < 0).map(Math.abs));
+        const span = Math.max(hasNeg ? maxPos + maxNeg : Math.max(1e-6, ...vals.map(Math.abs)), 1e-6);
+        const barX = 330, maxBarW = 450;
+        const zeroX = hasNeg ? barX + (maxNeg / span) * maxBarW : barX;
+
+        ch.labels.forEach((lbl, idx) => {
+          const val = vals[idx] || 0;
+          ctx.fillStyle = t.textPrimary;
+          ctx.font = "600 22px Inter, Arial, sans-serif";
+          ctx.fillText(String(lbl).slice(0, 18), 106, cy + 20);
+          roundRect(ctx, barX, cy, maxBarW, 28, 6, t.bgTint, null);
+          if (val < 0) {
+            const nw = Math.max(8, (Math.abs(val) / span) * maxBarW);
+            roundRect(ctx, zeroX - nw, cy, nw, 28, 6, t.textMuted, null);
+          } else {
+            const pw = val > 0 ? Math.max(8, (val / span) * maxBarW) : 4;
+            roundRect(ctx, zeroX, cy, pw, 28, 6, idx === vals.length - 1 ? t.accent : t.accentSoft, null);
+          }
+          if (hasNeg) {
+            ctx.strokeStyle = t.rule; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(zeroX, cy - 4); ctx.lineTo(zeroX, cy + 32); ctx.stroke();
+          }
+          ctx.fillStyle = t.textPrimary;
+          ctx.font = "800 22px Inter, Arial, sans-serif";
+          ctx.fillText(`${ch.unit_prefix || ""}${val}${ch.unit_suffix || ""}`, barX + maxBarW + 18, cy + 21);
+          cy += 60;
+        });
+        y += chartH + 22;
+      }
+
+      // Body copy
+      if (slide.body) {
+        const isBoxed = ["problem", "core_idea", "methodology", "why_it_matters"].includes(slide.role);
+        ctx.font = "400 28px Inter, Arial, sans-serif";
+        const bodyLines = wrapLines(ctx, slide.body, isBoxed ? maxW - 56 : maxW);
+        const boxH = bodyLines.length * 40 + 30;
+        if (isBoxed) {
+          roundRect(ctx, 78, y - 10, maxW, boxH, 14, t.bgCard, t.border, 1.5);
+          if (["problem", "core_idea"].includes(slide.role)) {
+            ctx.fillStyle = t.accent;
+            ctx.fillRect(78, y - 10, 6, boxH);
+          }
+          ctx.fillStyle = t.textPrimary;
+          let by = y + 26;
+          for (const bl of bodyLines) { ctx.fillText(bl, 108, by); by += 40; }
+          y += boxH + 18;
+        } else {
+          ctx.fillStyle = t.textPrimary;
+          for (const bl of bodyLines) { ctx.fillText(bl, 78, y + 10); y += 40; }
+          y += 18;
+        }
+      }
+
+      // Bullet cards
+      if (slide.bullet_points && slide.bullet_points.length) {
+        ctx.font = "400 24px Inter, Arial, sans-serif";
+        for (const bp of slide.bullet_points.slice(0, 3)) {
+          const bLines = wrapLines(ctx, bp, maxW - 70);
+          const bh = bLines.length * 33 + 22;
+          if (y + bh > 1225) break;
+          roundRect(ctx, 78, y - 6, maxW, bh, 12, t.bgCard, t.border, 1);
+          ctx.fillStyle = t.accent;
+          ctx.font = "900 24px Inter, Arial, sans-serif";
+          ctx.fillText("›", 98, y + 24);
+          ctx.fillStyle = t.textPrimary;
+          ctx.font = "400 24px Inter, Arial, sans-serif";
+          let by = y + 24;
+          for (const bl of bLines) { ctx.fillText(bl, 124, by); by += 33; }
+          y += bh + 12;
+        }
+      }
+
+      // Footer
+      ctx.strokeStyle = t.border; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(78, 1246); ctx.lineTo(1002, 1246); ctx.stroke();
+      ctx.fillStyle = t.textMuted;
+      ctx.font = "italic 20px Inter, Arial, sans-serif";
+      const srcNote = `Source: ${slide.source_note || deck?._source?.citation_label || ""}`;
+      ctx.fillText(truncateWords(srcNote, 68), 78, 1290);
+      ctx.fillStyle = t.accent;
+      ctx.font = "bold 19px Inter, Arial, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(slide.slide_number < totalSlides ? "SWIPE →" : "SAVE & SHARE", 1002, 1290);
+
+      return canvas;
+    }
+
+    function renderEditor() {
+      if (!deck) return;
+      const chips = document.getElementById("slideChips");
+      chips.innerHTML = "";
+      deck.slides.forEach((s, idx) => {
+        const b = document.createElement("button");
+        b.className = "chip" + (idx === activeSlideIdx ? " active" : "");
+        b.textContent = `Slide ${s.slide_number}`;
+        b.onclick = () => { activeSlideIdx = idx; renderEditor(); };
+        chips.appendChild(b);
+      });
+      const slide = deck.slides[activeSlideIdx];
+      document.getElementById("edKicker").value = slide.kicker || "";
+      document.getElementById("edHeadline").value = slide.headline || "";
+      document.getElementById("edPaperTitle").value = slide.paper_title || "";
+      document.getElementById("edStat").value = slide.highlight_stat || "";
+      document.getElementById("edBody").value = slide.body || "";
+      document.getElementById("edBullets").value = (slide.bullet_points || []).join("\n");
+      document.getElementById("edSourceNote").value = slide.source_note || "";
+      document.getElementById("edCaption").value = deck.caption || "";
+      renderEditorPreview();
+    }
+
+    function renderEditorPreview() {
+      if (!deck) return;
+      const c = renderSlideToCanvas(deck.slides[activeSlideIdx], deck.slides.length);
+      document.getElementById("slidePreviewImg").src = c.toDataURL("image/png");
+    }
+
+    function editSlide() {
+      if (!deck) return;
+      const s = deck.slides[activeSlideIdx];
+      s.kicker = document.getElementById("edKicker").value;
+      s.headline = document.getElementById("edHeadline").value;
+      s.paper_title = document.getElementById("edPaperTitle").value;
+      s.highlight_stat = document.getElementById("edStat").value || null;
+      s.body = document.getElementById("edBody").value;
+      s.bullet_points = document.getElementById("edBullets").value.split("\n").map(x => x.trim()).filter(Boolean);
+      s.source_note = document.getElementById("edSourceNote").value;
+      renderEditorPreview();
+    }
+
+    function editCaption() { if (deck) deck.caption = document.getElementById("edCaption").value; }
+
+    // Pure-JS Store ZIP builder (zero dependencies)
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        c ^= bytes[i];
+        for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0);
+      }
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function makeZip(files) {
+      const enc = new TextEncoder();
+      const parts = [], central = [];
+      let offset = 0;
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const crc = crc32(f.data);
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, f.data.length, true);
+        lv.setUint32(22, f.data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lh.set(nameBytes, 30);
+        parts.push(lh, f.data);
+
+        const cd = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(cd.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, f.data.length, true);
+        cv.setUint32(24, f.data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        cd.set(nameBytes, 46);
+        central.push(cd);
+        offset += lh.length + f.data.length;
+      }
+      const cdSize = central.reduce((s, a) => s + a.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      return new Blob([...parts, ...central, eocd], { type: "application/zip" });
+    }
+
+    async function exportAllSlides() {
+      if (!deck) { alert("Generate a post first."); return; }
+      switchTab("export");
+      exportedUrls.forEach(u => URL.revokeObjectURL(u));
+      if (lastZipUrl) URL.revokeObjectURL(lastZipUrl);
+      exportedUrls = [];
+
+      const strip = document.getElementById("exportStrip");
+      strip.innerHTML = "";
+      const zipEntries = [];
+      const enc = new TextEncoder();
+
+      for (let i = 0; i < deck.slides.length; i++) {
+        const c = renderSlideToCanvas(deck.slides[i], deck.slides.length);
+        const blob = await new Promise(res => c.toBlob(res, "image/png"));
+        const url = URL.createObjectURL(blob);
+        exportedUrls.push(url);
+        const fname = `slide_0${i + 1}.png`;
+        zipEntries.push({ name: `slides/${fname}`, data: new Uint8Array(await blob.arrayBuffer()) });
+
+        const card = document.createElement("div");
+        card.className = "export-slide";
+        card.innerHTML = `<img src="${url}" alt="Slide ${i + 1}"/><a href="${url}" download="${fname}">Save ${fname}</a>`;
+        strip.appendChild(card);
+      }
+
+      const fullCap = `${deck.caption}\n\n${(deck.hashtags || []).join(" ")}`;
+      zipEntries.push({ name: "caption.txt", data: enc.encode(fullCap) });
+      const zipBlob = makeZip(zipEntries);
+      lastZipUrl = URL.createObjectURL(zipBlob);
+      const zipBtn = document.getElementById("zipBtn");
+      zipBtn.href = lastZipUrl;
+      zipBtn.style.display = "block";
+      document.getElementById("copyCapBtn").style.display = "block";
+      document.getElementById("exportStatus").textContent = `Ready! ${deck.slides.length} slides exported at 1080x1350 PNG.`;
+      const paperCard = document.getElementById("exportPaperCard");
+      const paperUrl = deck?._source?.url_or_doi || "";
+      if (paperUrl) {
+        document.getElementById("exportPaperCitation").textContent = `${deck._source.title} (${deck._source.citation_label})`;
+        document.getElementById("exportPaperLink").href = paperUrl;
+        paperCard.style.display = "flex";
+      } else {
+        paperCard.style.display = "none";
+      }
+    }
+
+    async function copyCaption() {
+      if (!deck) return;
+      const fullCap = `${deck.caption}\n\n${(deck.hashtags || []).join(" ")}`;
+      await navigator.clipboard.writeText(fullCap);
+      alert("Caption and hashtags copied!");
+    }
+
+    refreshHeader();
+    renderSourceList("Ready: Curated classics");
+  </script>
+</body>
+</html>
